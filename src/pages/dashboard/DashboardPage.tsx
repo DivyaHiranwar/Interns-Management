@@ -13,7 +13,7 @@ import {
     AlertCircle,
     AlertTriangle
 } from 'lucide-react';
-import { getInternsEndingSoon, mockInterns } from '@/lib/mockData';
+import { getInternsEndingSoon } from '@/lib/mockData';
 import { ExpiringInternBadge } from '@/components/ExpiringInternBadge';
 import { useNavigate } from 'react-router-dom';
 
