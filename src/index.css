@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* CSS Variables for theming - Warm Orange Theme */
+:root {
+  --background: 30 100% 98%;
+  --foreground: 20 10% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 10% 10%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 10% 10%;
+  --primary: 25 95% 53%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 25 30% 95%;
+  --secondary-foreground: 20 10% 10%;
+  --muted: 25 20% 96%;
+  --muted-foreground: 25 10% 40%;
+  --accent: 25 70% 80%;
+  --accent-foreground: 20 10% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 25 30% 90%;
+  --input: 25 30% 90%;
+  --ring: 25 50% 60%;
+  --radius: 1rem;
+  --success: 142.1 76.2% 36.3%;
+  --warning: 38.1 92% 50%;
+
+  /* Gradient colors */
+  --gradient-start: #FFB347;
+  --gradient-end: #FF8C00;
+  --gradient-dark: #FF7300;
+}
+
+.dark {
+  --background: 25 20% 10%;
+  --foreground: 25 10% 95%;
+  --card: 25 20% 15%;
+  --card-foreground: 25 10% 95%;
+  --popover: 25 20% 15%;
+  --popover-foreground: 25 10% 95%;
+  --primary: 25 90% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 25 30% 25%;
+  --secondary-foreground: 25 10% 95%;
+  --muted: 25 20% 20%;
+  --muted-foreground: 25 15% 60%;
+  --accent: 25 50% 30%;
+  --accent-foreground: 25 10% 95%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 25 10% 95%;
+  --border: 25 30% 25%;
+  --input: 25 30% 25%;
+  --ring: 25 70% 60%;
+
+  /* Gradient colors for dark mode */
+  --gradient-start: #4A2500;
+  --gradient-end: #3A2000;
+  --gradient-dark: #2A1500;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Fix for input placeholder visibility */
+input::placeholder,
+textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+
+/* Fix for select and input text color */
+input,
+textarea,
+select {
+  color: hsl(var(--foreground));
+}
+
+/* Dark mode styles for react-day-picker */
+.dark .rdp {
+  --rdp-accent-color: hsl(var(--primary));
+  --rdp-background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+.dark .rdp-months {
+  background-color: transparent;
+}
+
+.dark .rdp-month {
+  background-color: transparent;
+}
+
+.dark .rdp-caption {
+  color: hsl(var(--foreground));
+}
+
+.dark .rdp-head_cell {
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+}
+
+.dark .rdp-day {
+  color: hsl(var(--foreground));
+}
+
+.dark .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.dark .rdp-day_outside {
+  color: hsl(var(--muted-foreground));
+  opacity: 0.4;
+}
+
+.dark .rdp-day_selected {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.dark .rdp-day_today:not(.rdp-day_selected) .rdp-day_button {
+  font-weight: bold;
+  color: hsl(var(--primary));
+}
+
+/* Ensure calendar background is transparent in dark mode */
+.dark .rdp-root {
+  background-color: transparent;
+}
+
+/* ===== Warm Orange Theme Utilities ===== */
+
+/* Primary Button Gradient */
+.gradient-primary {
+  background: linear-gradient(to right, #FFB347, #FF8C00);
+}
+
+.dark .gradient-primary {
+  background: linear-gradient(to right, #F9802C, #E67300);
+}
+
+/* Auth Page Background Gradient */
+.gradient-auth {
+  background: linear-gradient(135deg, #FFB347, #FF8C00, #FF7300);
+}
+
+.dark .gradient-auth {
+  background: linear-gradient(135deg, #3A2000, #4A2500, #2A1500);
+}
+
+/* Neomorphism Light */
+.neomorphism {
+  background: linear-gradient(145deg, #FFF8EE, #FFEFE0);
+  box-shadow: 10px 10px 20px #FFE0C0, -10px -10px 20px #FFFAF5;
+}
+
+.dark .neomorphism {
+  background: linear-gradient(145deg, #402E1E, #2A1E0E);
+  box-shadow: 10px 10px 20px #201000, -10px -10px 20px #503010;
+}
+
+/* Glassmorphism Effects */
+.glass {
+  background: rgba(255, 250, 240, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 160, 50, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(255, 140, 0, 0.05);
+}
+
+.dark .glass {
+  background: rgba(50, 30, 0, 0.2);
+  border: 1px solid rgba(255, 160, 50, 0.05);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Smooth theme transition - using :where() for lower specificity so component transitions work */
+:where(*:not([class*="transition"])) {
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+/* Disable transition for elements that shouldn't animate */
+.no-transition,
+.no-transition * {
+  transition: none !important;
+}

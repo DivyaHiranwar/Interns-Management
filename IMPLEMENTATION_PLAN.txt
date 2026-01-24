@@ -1,0 +1,598 @@
+================================================================================
+                    INTERN PORTAL - IMPLEMENTATION PLAN
+================================================================================
+
+Document Created: January 21, 2026
+Project: Intern Management Portal
+Location: /Users/rohit/Documents/Intern management
+
+================================================================================
+1. OVERVIEW
+================================================================================
+
+Build a centralized Intern Portal for managing intern details, queries, 
+discussions, stipends, and payroll with role-based access control.
+
+================================================================================
+2. TECHNOLOGY STACK
+================================================================================
+
+Layer           | Technology                  | Rationale
+----------------|-----------------------------|---------------------------------
+Frontend        | React + Vite + TypeScript   | Fast dev experience, type safety
+UI Components   | shadcn/ui + Tailwind CSS    | Beautiful, accessible, customizable
+Backend         | Node.js + Express           | Simple REST API
+Database        | PostgreSQL                  | Relational data, strong integrity
+ORM             | Prisma                      | Type-safe queries, migrations
+Auth            | JWT + bcrypt                | Stateless, secure authentication
+
+================================================================================
+3. DATABASE SCHEMA
+================================================================================
+
+-------------------------------------------------------------------------------
+3.1 USER TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+email           | VARCHAR     | UNIQUE, NOT NULL | User email address
+password        | VARCHAR     | NOT NULL         | Hashed password
+name            | VARCHAR     | NOT NULL         | Full name
+role            | ENUM        | NOT NULL         | INTERN|HR|MANAGER|FINANCE|ADMIN
+phone           | VARCHAR     |                  | Contact number
+department      | VARCHAR     |                  | Department name
+joinDate        | DATE        | NOT NULL         | Internship start date
+endDate         | DATE        |                  | Internship end date
+currentStipend  | DECIMAL     |                  | Current stipend amount
+status          | ENUM        | NOT NULL         | ACTIVE|COMPLETED|TERMINATED
+mentorId        | UUID        | FOREIGN KEY      | Reference to mentor (User)
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+updatedAt       | DATETIME    | NOT NULL         | Last update timestamp
+
+-------------------------------------------------------------------------------
+3.2 REQUEST TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+title           | VARCHAR     | NOT NULL         | Request title
+description     | TEXT        |                  | Request details
+category        | ENUM        | NOT NULL         | LEAVE|DOCUMENT|STIPEND|OTHER
+status          | ENUM        | NOT NULL         | OPEN|IN_PROGRESS|RESOLVED|CLOSED
+priority        | ENUM        | NOT NULL         | LOW|MEDIUM|HIGH
+createdById     | UUID        | FOREIGN KEY      | User who created the request
+assignedToId    | UUID        | FOREIGN KEY      | User assigned to handle
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+updatedAt       | DATETIME    | NOT NULL         | Last update timestamp
+resolvedAt      | DATETIME    |                  | Resolution timestamp
+
+-------------------------------------------------------------------------------
+3.3 COMMENT TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+content         | TEXT        | NOT NULL         | Comment content
+requestId       | UUID        | FOREIGN KEY      | Associated request
+authorId        | UUID        | FOREIGN KEY      | Comment author
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+
+-------------------------------------------------------------------------------
+3.4 DISCUSSION TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+topic           | VARCHAR     | NOT NULL         | Discussion topic
+summary         | TEXT        |                  | Discussion summary
+internId        | UUID        | FOREIGN KEY      | Intern being discussed
+conductedById   | UUID        | FOREIGN KEY      | Person who conducted
+discussionDate  | DATE        | NOT NULL         | Date of discussion
+followUpId      | UUID        | FOREIGN KEY      | Link to follow-up discussion
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+
+-------------------------------------------------------------------------------
+3.5 ACTION_ITEM TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+description     | TEXT        | NOT NULL         | Action item description
+discussionId    | UUID        | FOREIGN KEY      | Associated discussion
+assignedToId    | UUID        | FOREIGN KEY      | Person responsible
+dueDate         | DATE        |                  | Due date
+status          | ENUM        | NOT NULL         | PENDING|COMPLETED
+completedAt     | DATETIME    |                  | Completion timestamp
+
+-------------------------------------------------------------------------------
+3.6 STIPEND_HISTORY TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+userId          | UUID        | FOREIGN KEY      | Associated user
+previousAmount  | DECIMAL     | NOT NULL         | Previous stipend amount
+newAmount       | DECIMAL     | NOT NULL         | New stipend amount
+reason          | VARCHAR     | NOT NULL         | Reason for change
+approvedById    | UUID        | FOREIGN KEY      | Approver
+effectiveDate   | DATE        | NOT NULL         | When change takes effect
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+
+-------------------------------------------------------------------------------
+3.7 PAYROLL TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+userId          | UUID        | FOREIGN KEY      | Associated user
+month           | INT         | NOT NULL         | Payroll month (1-12)
+year            | INT         | NOT NULL         | Payroll year
+amount          | DECIMAL     | NOT NULL         | Payroll amount
+status          | ENUM        | NOT NULL         | PENDING|PROCESSED|PAID|FAILED
+remarks         | VARCHAR     |                  | Additional notes
+processedDate   | DATE        |                  | Processing date
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+
+-------------------------------------------------------------------------------
+3.8 ATTENDANCE TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+userId          | UUID        | FOREIGN KEY      | Associated intern
+date            | DATE        | NOT NULL         | Attendance date
+locationType    | ENUM        | NOT NULL         | OFFICE|HOME|LEAVE
+notes           | VARCHAR     |                  | Optional notes
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+updatedAt       | DATETIME    | NOT NULL         | Last update timestamp
+
+UNIQUE CONSTRAINT: (userId, date) - One record per user per day
+
+-------------------------------------------------------------------------------
+3.9 AUDIT_LOG TABLE
+-------------------------------------------------------------------------------
+Field           | Type        | Constraints      | Description
+----------------|-------------|------------------|-----------------------------
+id              | UUID        | PRIMARY KEY      | Unique identifier
+userId          | UUID        | FOREIGN KEY      | User who performed action
+action          | VARCHAR     | NOT NULL         | Action type (CREATE/UPDATE/DELETE)
+entity          | VARCHAR     | NOT NULL         | Entity name
+entityId        | UUID        | NOT NULL         | Entity ID
+previousData    | JSON        |                  | Previous state
+newData         | JSON        |                  | New state
+createdAt       | DATETIME    | NOT NULL         | Record creation timestamp
+
+================================================================================
+4. ENTITY RELATIONSHIPS
+================================================================================
+
+User (1) -----> (N) Request       : User creates many requests
+User (1) -----> (N) Discussion    : User participates in many discussions
+User (1) -----> (N) StipendHistory: User has many stipend changes
+User (1) -----> (N) Payroll       : User has many payroll records
+User (1) -----> (N) Comment       : User writes many comments
+Request (1) --> (N) Comment       : Request has many comments
+Discussion (1)-> (N) ActionItem   : Discussion has many action items
+User (1) -----> (N) User          : Mentor has many mentees (self-reference)
+
+================================================================================
+5. USER ROLES & PERMISSIONS
+================================================================================
+
+Feature              | Intern    | HR        | Manager     | Finance   | Admin
+---------------------|-----------|-----------|-------------|-----------|-------
+View own profile     | YES       | YES       | YES         | YES       | YES
+Edit own profile     | YES       | YES       | YES         | YES       | YES
+View all interns     | NO        | YES       | Own mentees | NO        | YES
+Create intern        | NO        | YES       | NO          | NO        | YES
+Raise requests       | YES       | YES       | YES         | NO        | YES
+Resolve requests     | Own only  | YES       | Mentee's    | NO        | YES
+View discussions     | Own only  | YES       | Own+mentee  | NO        | YES
+Log discussions      | NO        | YES       | YES         | NO        | YES
+Edit stipend         | NO        | YES       | NO          | NO        | YES
+View payroll         | Own only  | YES       | NO          | YES       | YES
+Update payroll       | NO        | NO        | NO          | YES       | YES
+View audit logs      | NO        | NO        | NO          | NO        | YES
+Mark attendance      | YES       | NO        | NO          | NO        | NO
+View own attendance  | YES       | YES       | YES         | YES       | YES
+View all attendance  | NO        | YES       | Own mentees | NO        | YES
+Edit any attendance  | NO        | YES       | NO          | NO        | YES
+
+================================================================================
+6. PROJECT STRUCTURE
+================================================================================
+
+intern-portal/
+├── frontend/                       # React + Vite app
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/                # shadcn components
+│   │   │   ├── layout/            # Header, Sidebar, Footer
+│   │   │   └── features/          # Feature-specific components
+│   │   ├── pages/
+│   │   │   ├── auth/              # Login, Register
+│   │   │   ├── dashboard/         # Role-based dashboards
+│   │   │   ├── interns/           # Intern list & profiles
+│   │   │   ├── requests/          # Request management
+│   │   │   ├── discussions/       # Discussion logs
+│   │   │   ├── stipends/          # Stipend management
+│   │   │   └── payroll/           # Payroll tracking
+│   │   ├── hooks/                 # Custom React hooks
+│   │   ├── lib/                   # Utilities, API client
+│   │   ├── store/                 # State management
+│   │   └── types/                 # TypeScript types
+│   └── package.json
+│
+├── backend/                        # Express + Prisma API
+│   ├── src/
+│   │   ├── routes/                # API routes
+│   │   ├── controllers/           # Request handlers
+│   │   ├── middleware/            # Auth, validation, error handling
+│   │   ├── services/              # Business logic
+│   │   └── utils/                 # Helpers
+│   ├── prisma/
+│   │   ├── schema.prisma          # Database schema
+│   │   └── migrations/            # Migration files
+│   └── package.json
+│
+└── README.md
+
+================================================================================
+7. CORE FEATURES
+================================================================================
+
+-------------------------------------------------------------------------------
+7.1 Authentication & Authorization
+-------------------------------------------------------------------------------
+- Login/logout with JWT tokens
+- Role-based route protection
+- Session persistence with refresh tokens
+- Password hashing with bcrypt
+
+-------------------------------------------------------------------------------
+7.2 Intern Profiles
+-------------------------------------------------------------------------------
+- Personal details (name, email, phone, department)
+- Internship details (join date, end date, status)
+- Mentor assignment
+- Current stipend display
+- Stipend and payroll history view
+
+-------------------------------------------------------------------------------
+7.3 Requests & Queries
+-------------------------------------------------------------------------------
+- Create requests with categories:
+  * LEAVE - Leave requests
+  * DOCUMENT - Document requests
+  * STIPEND - Stipend-related queries
+  * OTHER - General queries
+- Priority levels (Low, Medium, High)
+- Status tracking (Open, In Progress, Resolved, Closed)
+- Comment thread for each request
+- Assignment and resolution workflow
+
+-------------------------------------------------------------------------------
+7.4 Discussion Logs
+-------------------------------------------------------------------------------
+- Log discussions between mentors/HR and interns
+- Record discussion topic and summary
+- Track action items with due dates
+- Mark action items as completed
+- Follow-up linking for continuity
+
+-------------------------------------------------------------------------------
+7.5 Stipend Management
+-------------------------------------------------------------------------------
+- View complete stipend history
+- Track changes with reasons
+- Approval workflow for changes
+- Effective date tracking
+- Change visibility to HR and Admin only
+
+-------------------------------------------------------------------------------
+7.6 Payroll Tracking
+-------------------------------------------------------------------------------
+- Monthly payroll status per intern
+- Status workflow:
+  * PENDING - Not yet processed
+  * PROCESSED - Being processed
+  * PAID - Payment completed
+  * FAILED - Payment failed
+- Remarks for additional notes
+- Processing date tracking
+
+-------------------------------------------------------------------------------
+7.7 Attendance Calendar
+-------------------------------------------------------------------------------
+- Interns mark daily work location:
+  * OFFICE - Working from office
+  * HOME - Working from home
+  * LEAVE - On leave
+- Color-coded calendar view (Green/Blue/Red)
+- Monthly statistics display
+- Historical attendance data by month
+- HR/Manager can view all interns' attendance
+- Optional notes field for context
+
+-------------------------------------------------------------------------------
+7.8 Dashboard & Reports
+-------------------------------------------------------------------------------
+INTERN DASHBOARD:
+- Personal profile summary
+- Pending requests
+- Upcoming action items
+- Payroll status
+
+HR DASHBOARD:
+- Active intern count
+- Request status summary
+- Pending follow-ups
+- Recent stipend changes
+
+MANAGER DASHBOARD:
+- Mentee overview
+- Scheduled discussions
+- Pending action items
+- Mentee requests
+
+FINANCE DASHBOARD:
+- Payroll status overview
+- Pending payments count
+- Monthly summary
+
+ADMIN DASHBOARD:
+- Full system overview
+- User statistics
+- Audit log access
+- All reports
+
+================================================================================
+8. APPLICATION FLOW
+================================================================================
+
+-------------------------------------------------------------------------------
+8.1 Authentication Flow
+-------------------------------------------------------------------------------
+1. User navigates to Login Page
+2. User enters email and password
+3. System validates credentials
+4. If valid:
+   - Generate JWT token
+   - Redirect to role-appropriate dashboard
+5. If invalid:
+   - Show error message
+   - Stay on login page
+
+-------------------------------------------------------------------------------
+8.2 Intern Flow
+-------------------------------------------------------------------------------
+1. Login -> Intern Dashboard
+2. View own profile and details
+3. Raise new request:
+   - Select category
+   - Set priority
+   - Add description
+   - Submit
+4. Track request status
+5. View and add comments
+6. View stipend history
+7. View payroll status
+
+-------------------------------------------------------------------------------
+8.3 HR Flow
+-------------------------------------------------------------------------------
+1. Login -> HR Dashboard
+2. Manage Interns:
+   - Add new intern
+   - Edit intern details
+   - Update intern status
+   - Assign mentor
+3. Handle Requests:
+   - View all requests
+   - Assign to self or others
+   - Add comments
+   - Resolve/close requests
+4. Update Stipend:
+   - Select intern
+   - Enter new amount
+   - Provide reason
+   - Record effective date
+5. View payroll status
+
+-------------------------------------------------------------------------------
+8.4 Manager Flow
+-------------------------------------------------------------------------------
+1. Login -> Manager Dashboard
+2. View mentee list
+3. Log discussion:
+   - Select intern
+   - Enter topic and summary
+   - Add action items
+   - Set due dates
+4. Track action items
+5. Review mentee requests
+
+-------------------------------------------------------------------------------
+8.5 Finance Flow
+-------------------------------------------------------------------------------
+1. Login -> Finance Dashboard
+2. View payroll overview
+3. Update payroll status:
+   - Select month/year
+   - Update status
+   - Add remarks
+4. Process payments
+
+================================================================================
+9. API ENDPOINTS
+================================================================================
+
+-------------------------------------------------------------------------------
+AUTHENTICATION
+-------------------------------------------------------------------------------
+POST   /api/auth/login              - User login
+POST   /api/auth/logout             - User logout
+POST   /api/auth/refresh            - Refresh token
+GET    /api/auth/me                 - Get current user
+
+-------------------------------------------------------------------------------
+USERS (INTERNS)
+-------------------------------------------------------------------------------
+GET    /api/users                   - List all users (filtered by role)
+GET    /api/users/:id               - Get user by ID
+POST   /api/users                   - Create new user
+PUT    /api/users/:id               - Update user
+DELETE /api/users/:id               - Delete user
+
+-------------------------------------------------------------------------------
+REQUESTS
+-------------------------------------------------------------------------------
+GET    /api/requests                - List requests (filtered)
+GET    /api/requests/:id            - Get request by ID
+POST   /api/requests                - Create request
+PUT    /api/requests/:id            - Update request
+DELETE /api/requests/:id            - Delete request
+POST   /api/requests/:id/comments   - Add comment
+GET    /api/requests/:id/comments   - Get comments
+
+-------------------------------------------------------------------------------
+DISCUSSIONS
+-------------------------------------------------------------------------------
+GET    /api/discussions             - List discussions
+GET    /api/discussions/:id         - Get discussion by ID
+POST   /api/discussions             - Create discussion
+PUT    /api/discussions/:id         - Update discussion
+DELETE /api/discussions/:id         - Delete discussion
+
+-------------------------------------------------------------------------------
+ACTION ITEMS
+-------------------------------------------------------------------------------
+GET    /api/action-items            - List action items
+PUT    /api/action-items/:id        - Update action item
+POST   /api/action-items/:id/complete - Mark as complete
+
+-------------------------------------------------------------------------------
+STIPENDS
+-------------------------------------------------------------------------------
+GET    /api/stipends/:userId        - Get stipend history for user
+POST   /api/stipends                - Create stipend change
+
+-------------------------------------------------------------------------------
+PAYROLL
+-------------------------------------------------------------------------------
+GET    /api/payroll                 - List payroll records
+GET    /api/payroll/:userId         - Get payroll for user
+PUT    /api/payroll/:id             - Update payroll status
+
+-------------------------------------------------------------------------------
+ATTENDANCE
+-------------------------------------------------------------------------------
+GET    /api/attendance              - List attendance records (filtered)
+GET    /api/attendance/:userId      - Get attendance for specific user
+GET    /api/attendance/:userId/stats- Get monthly stats for user
+POST   /api/attendance              - Create/update attendance record
+PUT    /api/attendance/:id          - Update attendance record
+DELETE /api/attendance/:id          - Delete attendance record
+GET    /api/attendance/overview     - Get attendance overview for all interns
+GET    /api/attendance/history/:userId/:year - Get yearly history for user
+
+-------------------------------------------------------------------------------
+AUDIT LOGS
+-------------------------------------------------------------------------------
+GET    /api/audit-logs              - List audit logs (Admin only)
+
+================================================================================
+10. IMPLEMENTATION PHASES
+================================================================================
+
+-------------------------------------------------------------------------------
+PHASE 1: Project Setup (Week 1)
+-------------------------------------------------------------------------------
+[x] Create project structure
+[ ] Initialize frontend with Vite + React + TypeScript
+[ ] Configure Tailwind CSS and shadcn/ui
+[ ] Initialize backend with Express + TypeScript
+[ ] Configure Prisma with PostgreSQL
+[ ] Set up environment variables
+[ ] Create base layout components
+
+-------------------------------------------------------------------------------
+PHASE 2: Authentication (Week 1-2)
+-------------------------------------------------------------------------------
+[ ] Implement user model and migrations
+[ ] Create login/logout API endpoints
+[ ] Implement JWT middleware
+[ ] Build login page UI
+[ ] Add protected route component
+[ ] Implement role-based routing
+
+-------------------------------------------------------------------------------
+PHASE 3: Core Features (Week 2-4)
+-------------------------------------------------------------------------------
+[ ] Intern profile management
+[ ] Request system with comments
+[ ] Discussion logging with action items
+[ ] Stipend history tracking
+[ ] Payroll status management
+
+-------------------------------------------------------------------------------
+PHASE 4: Dashboards (Week 4-5)
+-------------------------------------------------------------------------------
+[ ] Role-based dashboard layouts
+[ ] Summary widgets and statistics
+[ ] Charts and visualizations
+[ ] Quick action buttons
+
+-------------------------------------------------------------------------------
+PHASE 5: Polish & Testing (Week 5-6)
+-------------------------------------------------------------------------------
+[ ] Global search functionality
+[ ] CSV export for reports
+[ ] Mobile responsive design
+[ ] End-to-end testing
+[ ] Performance optimization
+
+================================================================================
+11. VERIFICATION PLAN
+================================================================================
+
+AUTOMATED TESTS:
+- Backend API tests with Jest + Supertest
+- Frontend component tests with Vitest + React Testing Library
+
+MANUAL VERIFICATION:
+1. Authentication Flow
+   - Login with different role credentials
+   - Verify redirect to role-appropriate dashboard
+   - Verify protected routes redirect to login
+
+2. CRUD Operations
+   - Create, view, edit, delete interns (as HR)
+   - Raise and track requests (as Intern)
+   - Log discussions and action items (as Manager)
+
+3. Role-Based Access
+   - Verify each role sees only permitted data
+   - Verify unauthorized API calls are rejected
+
+4. Responsive Design
+   - Test on mobile viewport (375px)
+   - Test on tablet viewport (768px)
+   - Test on desktop viewport (1440px)
+
+================================================================================
+12. DECISIONS NEEDED
+================================================================================
+
+1. DATABASE: PostgreSQL is proposed. 
+   Alternative: SQLite for simplicity.
+
+2. AUTHENTICATION: Basic email/password JWT auth is planned.
+   Alternative: Add Google OAuth for SSO.
+
+3. STYLING: Dark mode support? Specific color scheme preferences?
+
+================================================================================
+                              END OF DOCUMENT
+================================================================================
