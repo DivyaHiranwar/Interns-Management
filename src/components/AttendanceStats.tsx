@@ -6,7 +6,7 @@ interface AttendanceStatsProps {
 }
 
 export function AttendanceStats({ stats }: AttendanceStatsProps) {
-    const { officeDays, homeDays, leaveDays, totalWorkingDays } = stats;
+    const { officeDays, homeDays, leaveDays, holidayDays, totalWorkingDays } = stats;
 
     const getPercentage = (count: number) => {
         if (totalWorkingDays === 0) return 0;
@@ -69,10 +69,26 @@ export function AttendanceStats({ stats }: AttendanceStatsProps) {
                     </div>
                 </div>
 
+                {/* Holiday Days */}
+                <div>
+                    <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium">🎉 Holidays</span>
+                        <span className="text-sm font-semibold text-purple-600 dark:text-purple-400">
+                            {holidayDays} days ({getPercentage(holidayDays)}%)
+                        </span>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
+                        <div
+                            className="bg-purple-500 dark:bg-purple-600 h-2 rounded-full transition-all duration-300"
+                            style={{ width: `${getPercentage(holidayDays)}%` }}
+                        />
+                    </div>
+                </div>
+
                 {/* Total */}
                 <div className="pt-4 border-t">
                     <div className="flex justify-between items-center">
-                        <span className="text-sm font-semibold">Total Working Days</span>
+                        <span className="text-sm font-semibold">Total Working Days (excl. weekends)</span>
                         <span className="text-lg font-bold">{totalWorkingDays}</span>
                     </div>
                 </div>

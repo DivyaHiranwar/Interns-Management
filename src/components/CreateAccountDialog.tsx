@@ -17,7 +17,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { Eye, EyeOff, Copy, Check, Shuffle } from 'lucide-react';
 import { createAccount, isEmailTaken } from '@/lib/mockData';
 import type { UserRole, AccountStatus } from '@/types';
@@ -26,15 +25,12 @@ interface CreateAccountDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onSuccess?: () => void;
-    // If restrictToIntern is true, only INTERN role is available (for HR use)
-    restrictToIntern?: boolean;
 }
 
 // Available roles for account creation (excluding ADMIN)
-type CreatableRole = 'INTERN' | 'HR' | 'MANAGER' | 'FINANCE';
+type CreatableRole = 'HR' | 'MANAGER' | 'FINANCE';
 
 const roleOptions: { value: CreatableRole; label: string }[] = [
-    { value: 'INTERN', label: 'Intern' },
     { value: 'HR', label: 'HR' },
     { value: 'MANAGER', label: 'Manager' },
     { value: 'FINANCE', label: 'Finance' },
@@ -54,12 +50,11 @@ export function CreateAccountDialog({
     open,
     onOpenChange,
     onSuccess,
-    restrictToIntern = false,
 }: CreateAccountDialogProps) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState<CreatableRole>(restrictToIntern ? 'INTERN' : 'INTERN');
+    const [role, setRole] = useState<CreatableRole>('HR');
     const [showPassword, setShowPassword] = useState(true);
     const [copied, setCopied] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -72,7 +67,7 @@ export function CreateAccountDialog({
         setName('');
         setEmail('');
         setPassword('');
-        setRole(restrictToIntern ? 'INTERN' : 'INTERN');
+        setRole('HR');
         setShowPassword(true);
         setCopied(false);
         setError(null);
@@ -253,27 +248,21 @@ export function CreateAccountDialog({
                         {/* Role */}
                         <div className="space-y-2">
                             <Label htmlFor="role">Role <span className="text-destructive">*</span></Label>
-                            {restrictToIntern ? (
-                                <div className="flex items-center h-10 px-3 border rounded-md bg-muted">
-                                    <Badge>Intern</Badge>
-                                </div>
-                            ) : (
-                                <Select
-                                    value={role}
-                                    onValueChange={(value) => setRole(value as CreatableRole)}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select role" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {roleOptions.map((option) => (
-                                            <SelectItem key={option.value} value={option.value}>
-                                                {option.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
+                            <Select
+                                value={role}
+                                onValueChange={(value) => setRole(value as CreatableRole)}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roleOptions.map((option) => (
+                                        <SelectItem key={option.value} value={option.value}>
+                                            {option.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         {/* Password */}

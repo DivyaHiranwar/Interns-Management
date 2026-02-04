@@ -35,7 +35,6 @@ export function LoginPage() {
 
     // Demo credentials for testing
     const demoCredentials = [
-        { role: 'Intern', email: 'intern@company.com', password: 'intern123' },
         { role: 'HR', email: 'hr@company.com', password: 'hr123' },
         { role: 'Manager', email: 'manager@company.com', password: 'manager123' },
         { role: 'Finance', email: 'finance@company.com', password: 'finance123' },
@@ -63,7 +62,7 @@ export function LoginPage() {
                             <Users className="h-7 w-7" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold">Intern Portal</h1>
+                            <h1 className="text-2xl font-bold">Staff Portal</h1>
                             <p className="text-sm text-muted-foreground">Management System</p>
                         </div>
                     </div>
@@ -153,7 +152,7 @@ export function LoginPage() {
 
                 {/* Footer */}
                 <p className="text-center text-xs text-muted-foreground mt-6">
-                    © 2026 Intern Portal. All rights reserved.
+                    © 2026 Staff Portal. All rights reserved.
                 </p>
             </div>
         </div>

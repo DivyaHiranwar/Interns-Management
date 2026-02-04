@@ -66,10 +66,10 @@ export function AccountsPage() {
     // Calculate stats
     const stats = {
         total: getAllAccounts().length,
-        interns: getAccountsByRole('INTERN').length,
         hr: getAccountsByRole('HR').length,
         managers: getAccountsByRole('MANAGER').length,
         finance: getAccountsByRole('FINANCE').length,
+        admin: getAccountsByRole('ADMIN').length,
     };
 
     const getInitials = (name: string) => {
@@ -91,14 +91,14 @@ export function AccountsPage() {
 
     const getRoleBadge = (role: UserRole) => {
         switch (role) {
-            case 'INTERN':
-                return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">Intern</Badge>;
             case 'HR':
                 return <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">HR</Badge>;
             case 'MANAGER':
                 return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Manager</Badge>;
             case 'FINANCE':
                 return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">Finance</Badge>;
+            case 'ADMIN':
+                return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Admin</Badge>;
             default:
                 return <Badge variant="outline">{role}</Badge>;
         }
@@ -145,7 +145,7 @@ export function AccountsPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid gap-4 md:grid-cols-5">
+            <div className="grid gap-4 md:grid-cols-4">
                 <Card className="cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setRoleFilter('all')}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Accounts</CardTitle>
@@ -153,15 +153,6 @@ export function AccountsPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{stats.total}</div>
-                    </CardContent>
-                </Card>
-                <Card className="cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setRoleFilter('INTERN')}>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Interns</CardTitle>
-                        <Users className="h-4 w-4 text-blue-500" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-blue-600">{stats.interns}</div>
                     </CardContent>
                 </Card>
                 <Card className="cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setRoleFilter('HR')}>
@@ -213,10 +204,10 @@ export function AccountsPage() {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All Roles</SelectItem>
-                                <SelectItem value="INTERN">Interns</SelectItem>
                                 <SelectItem value="HR">HR</SelectItem>
                                 <SelectItem value="MANAGER">Managers</SelectItem>
                                 <SelectItem value="FINANCE">Finance</SelectItem>
+                                <SelectItem value="ADMIN">Admin</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>

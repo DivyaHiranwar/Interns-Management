@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { mockAttendance, calculateMonthlyStats } from '../../lib/mockAttendance';
-import { mockInterns } from '../../lib/mockData';
+import { mockEmployees } from '../../lib/mockData';
 import { AttendanceBadge } from '../../components/AttendanceBadge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Info } from 'lucide-react';
 
 export default function AttendanceOverview() {
     const [selectedMonth, setSelectedMonth] = useState(new Date());
-    const [selectedIntern, setSelectedIntern] = useState<string>('');
+    const [selectedEmployee, setSelectedEmployee] = useState<string>('');
     const [searchTerm, setSearchTerm] = useState('');
 
-    // Get all interns
-    const interns = mockInterns.filter((user) => user.role === 'INTERN');
+    // Get all employees
+    const employees = mockEmployees;
 
-    // Filter interns by search term
-    const filteredInterns = interns.filter((intern) =>
-        intern.name.toLowerCase().includes(searchTerm.toLowerCase())
+    // Filter employees by search term
+    const filteredEmployees = employees.filter((employee) =>
+        employee.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     // Get today's date string
@@ -35,7 +35,7 @@ export default function AttendanceOverview() {
             {/* Header */}
             <div className="flex flex-col gap-1">
                 <h1 className="text-2xl font-bold">Attendance Overview</h1>
-                <p className="text-muted-foreground">View and manage intern attendance</p>
+                <p className="text-muted-foreground">View and manage employee attendance</p>
             </div>
 
             {/* Info Banner */}
@@ -46,7 +46,7 @@ export default function AttendanceOverview() {
                         <div className="flex-1">
                             <h3 className="text-sm font-semibold">Read-Only View</h3>
                             <p className="text-sm text-muted-foreground mt-1">
-                                This is a view-only dashboard. Only interns can mark their own attendance. You can view current and historical attendance data for all interns.
+                                This is a view-only dashboard. You can view current and historical attendance data for all employees.
                             </p>
                         </div>
                     </div>
@@ -57,10 +57,10 @@ export default function AttendanceOverview() {
             <div className="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader className="pb-2">
-                        <CardDescription>Total Interns</CardDescription>
+                        <CardDescription>Total Employees</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{interns.length}</div>
+                        <div className="text-2xl font-bold">{employees.length}</div>
                     </CardContent>
                 </Card>
                 <Card className="border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900">
@@ -95,7 +95,7 @@ export default function AttendanceOverview() {
                     <div className="grid gap-4 md:grid-cols-3">
                         <div>
                             <label className="block text-sm font-medium mb-2">
-                                Search Intern
+                                Search Employee
                             </label>
                             <input
                                 type="text"
@@ -118,17 +118,17 @@ export default function AttendanceOverview() {
                         </div>
                         <div>
                             <label className="block text-sm font-medium mb-2">
-                                Filter by Intern
+                                Filter by Employee
                             </label>
                             <select
-                                value={selectedIntern}
-                                onChange={(e) => setSelectedIntern(e.target.value)}
+                                value={selectedEmployee}
+                                onChange={(e) => setSelectedEmployee(e.target.value)}
                                 className="w-full border rounded-md px-3 py-2 bg-background"
                             >
-                                <option value="">All Interns</option>
-                                {interns.map((intern) => (
-                                    <option key={intern.id} value={intern.id}>
-                                        {intern.name}
+                                <option value="">All Employees</option>
+                                {employees.map((employee) => (
+                                    <option key={employee.id} value={employee.id}>
+                                        {employee.name}
                                     </option>
                                 ))}
                             </select>
@@ -141,7 +141,7 @@ export default function AttendanceOverview() {
             <Card>
                 <CardHeader>
                     <CardTitle>Attendance Records</CardTitle>
-                    <CardDescription>Current month attendance for all interns</CardDescription>
+                    <CardDescription>Current month attendance for all employees</CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                     <div className="overflow-x-auto">
@@ -149,7 +149,7 @@ export default function AttendanceOverview() {
                             <thead className="border-b">
                                 <tr className="bg-muted/50">
                                     <th className="text-left px-6 py-3 text-sm font-semibold">
-                                        Intern Name
+                                        Employee Name
                                     </th>
                                     <th className="text-left px-6 py-3 text-sm font-semibold">
                                         Department
@@ -172,29 +172,29 @@ export default function AttendanceOverview() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y">
-                                {filteredInterns
-                                    .filter((intern) => !selectedIntern || intern.id === selectedIntern)
-                                    .map((intern) => {
+                                {filteredEmployees
+                                    .filter((employee) => !selectedEmployee || employee.id === selectedEmployee)
+                                    .map((employee) => {
                                         const monthStats = calculateMonthlyStats(
-                                            intern.id,
+                                            employee.id,
                                             selectedMonth.getMonth() + 1,
                                             selectedMonth.getFullYear()
                                         );
 
                                         const todayRecord = todayAttendance.find(
-                                            (r) => r.userId === intern.id
+                                            (r) => r.userId === employee.id
                                         );
 
                                         return (
-                                            <tr key={intern.id} className="hover:bg-muted/50">
+                                            <tr key={employee.id} className="hover:bg-muted/50">
                                                 <td className="px-6 py-4">
                                                     <div className="font-medium">
-                                                        {intern.name}
+                                                        {employee.name}
                                                     </div>
-                                                    <div className="text-sm text-muted-foreground">{intern.email}</div>
+                                                    <div className="text-sm text-muted-foreground">{employee.email}</div>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    {intern.department || 'N/A'}
+                                                    {employee.department || 'N/A'}
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
                                                     {todayRecord ? (
@@ -224,10 +224,10 @@ export default function AttendanceOverview() {
                             </tbody>
                         </table>
 
-                        {filteredInterns.filter((intern) => !selectedIntern || intern.id === selectedIntern)
+                        {filteredEmployees.filter((employee) => !selectedEmployee || employee.id === selectedEmployee)
                             .length === 0 && (
                                 <div className="text-center py-12 text-muted-foreground">
-                                    No interns found matching your search criteria
+                                    No employees found matching your search criteria
                                 </div>
                             )}
                     </div>

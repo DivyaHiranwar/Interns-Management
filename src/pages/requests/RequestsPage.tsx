@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { mockRequests, mockInterns } from '@/lib/mockData';
+import { mockRequests, mockEmployees } from '@/lib/mockData';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -52,7 +51,6 @@ import {
 import type { Request, RequestStatus, RequestPriority, RequestCategory } from '@/types';
 
 export function RequestsPage() {
-    const { user } = useAuth();
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -61,13 +59,8 @@ export function RequestsPage() {
     const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-    // Filter requests based on role
-    const roleFilteredRequests = user?.role === 'INTERN'
-        ? mockRequests.filter(req => req.createdById === user.id)
-        : mockRequests;
-
     // Apply filters
-    const filteredRequests = roleFilteredRequests.filter(request => {
+    const filteredRequests = mockRequests.filter(request => {
         const matchesSearch =
             request.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
             request.description?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -113,16 +106,14 @@ export function RequestsPage() {
                 return <Clock className="h-4 w-4 text-blue-500" />;
             case 'DOCUMENT':
                 return <AlertCircle className="h-4 w-4 text-purple-500" />;
-            case 'STIPEND':
-                return <CheckCircle className="h-4 w-4 text-green-500" />;
             default:
                 return <MessageSquare className="h-4 w-4 text-gray-500" />;
         }
     };
 
-    const getInternName = (id: string) => {
-        const intern = mockInterns.find(i => i.id === id);
-        return intern?.name || 'Unknown';
+    const getEmployeeName = (id: string) => {
+        const employee = mockEmployees.find(e => e.id === id);
+        return employee?.name || 'Unknown';
     };
 
     const formatDate = (dateString: string) => {
@@ -163,7 +154,7 @@ export function RequestsPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Requests & Queries</h1>
                     <p className="text-muted-foreground">
-                        {user?.role === 'INTERN' ? 'Manage your requests' : 'Manage all requests and queries'}
+                        Manage all requests and queries
                     </p>
                 </div>
                 <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -195,7 +186,6 @@ export function RequestsPage() {
                                         <SelectContent>
                                             <SelectItem value="LEAVE">Leave</SelectItem>
                                             <SelectItem value="DOCUMENT">Document</SelectItem>
-                                            <SelectItem value="STIPEND">Stipend</SelectItem>
                                             <SelectItem value="OTHER">Other</SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -325,7 +315,6 @@ export function RequestsPage() {
                                 <SelectItem value="all">All Categories</SelectItem>
                                 <SelectItem value="LEAVE">Leave</SelectItem>
                                 <SelectItem value="DOCUMENT">Document</SelectItem>
-                                <SelectItem value="STIPEND">Stipend</SelectItem>
                                 <SelectItem value="OTHER">Other</SelectItem>
                             </SelectContent>
                         </Select>
@@ -378,7 +367,7 @@ export function RequestsPage() {
                                             </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell>{getInternName(request.createdById)}</TableCell>
+                                    <TableCell>{getEmployeeName(request.createdById)}</TableCell>
                                     <TableCell>{getPriorityBadge(request.priority)}</TableCell>
                                     <TableCell>{getStatusBadge(request.status)}</TableCell>
                                     <TableCell className="text-sm text-muted-foreground">
@@ -400,15 +389,11 @@ export function RequestsPage() {
                                                     <MessageSquare className="mr-2 h-4 w-4" />
                                                     Add Comment
                                                 </DropdownMenuItem>
-                                                {user?.role !== 'INTERN' && (
-                                                    <>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                                                            <ArrowRight className="mr-2 h-4 w-4" />
-                                                            Change Status
-                                                        </DropdownMenuItem>
-                                                    </>
-                                                )}
+                                                <DropdownMenuSeparator />
+                                                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                                                    <ArrowRight className="mr-2 h-4 w-4" />
+                                                    Change Status
+                                                </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
@@ -447,14 +432,14 @@ export function RequestsPage() {
 
                             {/* Meta Info */}
                             <div className="grid grid-cols-2 gap-4 text-sm">
-                                <div>
+                                    <div>
                                     <p className="text-muted-foreground">Raised By</p>
-                                    <p className="font-medium">{getInternName(selectedRequest.createdById)}</p>
+                                    <p className="font-medium">{getEmployeeName(selectedRequest.createdById)}</p>
                                 </div>
                                 <div>
                                     <p className="text-muted-foreground">Assigned To</p>
                                     <p className="font-medium">
-                                        {selectedRequest.assignedToId ? getInternName(selectedRequest.assignedToId) : 'Unassigned'}
+                                        {selectedRequest.assignedToId ? getEmployeeName(selectedRequest.assignedToId) : 'Unassigned'}
                                     </p>
                                 </div>
                                 <div>
@@ -484,9 +469,7 @@ export function RequestsPage() {
                         <Button variant="outline" onClick={() => setIsViewDialogOpen(false)}>
                             Close
                         </Button>
-                        {user?.role !== 'INTERN' && (
-                            <Button>Update Status</Button>
-                        )}
+                        <Button>Update Status</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

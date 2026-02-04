@@ -1,11 +1,11 @@
 // User roles
-export type UserRole = 'INTERN' | 'HR' | 'MANAGER' | 'FINANCE' | 'ADMIN';
+export type UserRole = 'HR' | 'MANAGER' | 'FINANCE' | 'ADMIN';
 
 // User status
 export type UserStatus = 'ACTIVE' | 'COMPLETED' | 'TERMINATED';
 
 // Request category
-export type RequestCategory = 'LEAVE' | 'DOCUMENT' | 'STIPEND' | 'OTHER';
+export type RequestCategory = 'LEAVE' | 'DOCUMENT' | 'SALARY' | 'OTHER';
 
 // Request status
 export type RequestStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
@@ -70,8 +70,8 @@ export interface Discussion {
     id: string;
     topic: string;
     summary?: string;
-    internId: string;
-    intern?: User;
+    participantId: string;
+    participant?: User;
     conductedById: string;
     conductedBy?: User;
     discussionDate: string;
@@ -130,14 +130,15 @@ export interface AuthUser {
 
 // Dashboard stats
 export interface DashboardStats {
-    activeInterns: number;
+    totalEmployees: number;
+    activeEmployees: number;
     openRequests: number;
     pendingActions: number;
     pendingPayroll: number;
 }
 
 // Attendance types
-export type WorkLocationType = 'OFFICE' | 'HOME' | 'LEAVE';
+export type WorkLocationType = 'OFFICE' | 'HOME' | 'LEAVE' | 'HOLIDAY';
 
 // Attendance record interface
 export interface AttendanceRecord {
@@ -158,6 +159,7 @@ export interface MonthlyAttendanceStats {
     officeDays: number;
     homeDays: number;
     leaveDays: number;
+    holidayDays: number;
     totalWorkingDays: number;
 }
 
@@ -174,9 +176,6 @@ export interface ExtensionHistory {
     requestedBy?: User;
     createdAt: string;
 }
-
-// Intern expiry status type
-export type InternExpiryStatus = 'EXPIRED' | 'EXPIRING_SOON' | 'ACTIVE';
 
 // Account status for account management
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED';

@@ -60,10 +60,10 @@ export function DeleteAccountDialog({
 
     const getRoleLabel = (role: string) => {
         switch (role) {
-            case 'INTERN': return 'Intern';
             case 'HR': return 'HR';
             case 'MANAGER': return 'Manager';
             case 'FINANCE': return 'Finance';
+            case 'ADMIN': return 'Admin';
             default: return role;
         }
     };

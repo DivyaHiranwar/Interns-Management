@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { mockPayroll, mockInterns } from '@/lib/mockData';
+import { mockPayroll, mockEmployees } from '@/lib/mockData';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -45,24 +45,19 @@ export function PayrollPage() {
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [monthFilter, setMonthFilter] = useState<string>('all');
 
-    // Filter payroll based on role
-    const roleFilteredPayroll = user?.role === 'INTERN'
-        ? mockPayroll.filter(pay => pay.userId === user.id)
-        : mockPayroll;
-
     // Apply filters
-    const filteredPayroll = roleFilteredPayroll.filter(record => {
-        const intern = mockInterns.find(i => i.id === record.userId);
-        const matchesSearch = intern?.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const filteredPayroll = mockPayroll.filter(record => {
+        const employee = mockEmployees.find(e => e.id === record.userId);
+        const matchesSearch = employee?.name.toLowerCase().includes(searchQuery.toLowerCase());
         const matchesStatus = statusFilter === 'all' || record.status === statusFilter;
         const matchesMonth = monthFilter === 'all' || `${record.month}-${record.year}` === monthFilter;
 
         return matchesSearch && matchesStatus && matchesMonth;
     });
 
-    const getInternName = (id: string) => {
-        const intern = mockInterns.find(i => i.id === id);
-        return intern?.name || 'Unknown';
+    const getEmployeeName = (id: string) => {
+        const employee = mockEmployees.find(e => e.id === id);
+        return employee?.name || 'Unknown';
     };
 
     const formatCurrency = (amount: number) => {
@@ -142,9 +137,7 @@ export function PayrollPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Payroll</h1>
                     <p className="text-muted-foreground">
-                        {user?.role === 'INTERN'
-                            ? 'View your payroll status and history'
-                            : 'Track and manage intern payroll'}
+                        Track and manage employee payroll
                     </p>
                 </div>
                 {canUpdatePayroll && (
@@ -226,7 +219,7 @@ export function PayrollPage() {
                         <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
-                                placeholder="Search by intern name..."
+                                placeholder="Search by employee name..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="pl-9"
@@ -270,14 +263,14 @@ export function PayrollPage() {
                 <CardHeader>
                     <CardTitle>Payroll Records ({filteredPayroll.length})</CardTitle>
                     <CardDescription>
-                        Monthly payroll status for all interns
+                        Monthly payroll status for all employees
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Intern</TableHead>
+                                <TableHead>Employee</TableHead>
                                 <TableHead>Month</TableHead>
                                 <TableHead>Amount</TableHead>
                                 <TableHead>Status</TableHead>
@@ -292,7 +285,7 @@ export function PayrollPage() {
                             {filteredPayroll.map((record) => (
                                 <TableRow key={record.id}>
                                     <TableCell className="font-medium">
-                                        {getInternName(record.userId)}
+                                        {getEmployeeName(record.userId)}
                                     </TableCell>
                                     <TableCell>
                                         {getMonthName(record.month, record.year)}

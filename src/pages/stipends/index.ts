@@ -1,1 +1,0 @@
-export { StipendsPage } from './StipendsPage';

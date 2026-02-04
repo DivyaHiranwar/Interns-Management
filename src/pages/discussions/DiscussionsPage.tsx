@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { mockDiscussions, mockInterns } from '@/lib/mockData';
+import { mockDiscussions, mockEmployees } from '@/lib/mockData';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -44,26 +43,20 @@ import {
 import type { Discussion } from '@/types';
 
 export function DiscussionsPage() {
-    const { user } = useAuth();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedDiscussion, setSelectedDiscussion] = useState<Discussion | null>(null);
     const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-    // Filter discussions based on role
-    const roleFilteredDiscussions = user?.role === 'INTERN'
-        ? mockDiscussions.filter(disc => disc.internId === user.id)
-        : mockDiscussions;
-
-    // Apply search filter
-    const filteredDiscussions = roleFilteredDiscussions.filter(discussion => {
+    // Apply search filter - all users see all discussions
+    const filteredDiscussions = mockDiscussions.filter(discussion => {
         return discussion.topic.toLowerCase().includes(searchQuery.toLowerCase()) ||
             discussion.summary?.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
-    const getInternName = (id: string) => {
-        const intern = mockInterns.find(i => i.id === id);
-        return intern?.name || 'Unknown';
+    const getEmployeeName = (id: string) => {
+        const employee = mockEmployees.find(e => e.id === id);
+        return employee?.name || 'Unknown';
     };
 
     const formatDate = (dateString: string) => {
@@ -101,72 +94,68 @@ export function DiscussionsPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Discussions</h1>
                     <p className="text-muted-foreground">
-                        {user?.role === 'INTERN'
-                            ? 'View your discussion logs and action items'
-                            : 'Log and track discussions with interns'}
+                        Log and track discussions with employees
                     </p>
                 </div>
-                {user?.role !== 'INTERN' && (
-                    <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-                        <DialogTrigger asChild>
-                            <Button>
-                                <Plus className="mr-2 h-4 w-4" />
-                                Log Discussion
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-lg">
-                            <DialogHeader>
-                                <DialogTitle>Log New Discussion</DialogTitle>
-                                <DialogDescription>
-                                    Record a discussion with an intern and add action items.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <div className="grid gap-4 py-4">
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Log Discussion
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-lg">
+                        <DialogHeader>
+                            <DialogTitle>Log New Discussion</DialogTitle>
+                            <DialogDescription>
+                                Record a discussion with an employee and add action items.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="employee">Employee</Label>
+                                <Select>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select employee" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {mockEmployees.filter(e => e.status === 'ACTIVE').map(employee => (
+                                            <SelectItem key={employee.id} value={employee.id}>
+                                                {employee.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="intern">Intern</Label>
-                                    <Select>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select intern" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {mockInterns.filter(i => i.status === 'ACTIVE').map(intern => (
-                                                <SelectItem key={intern.id} value={intern.id}>
-                                                    {intern.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="topic">Topic</Label>
-                                        <Input id="topic" placeholder="Discussion topic" />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="date">Date</Label>
-                                        <Input id="date" type="date" />
-                                    </div>
+                                    <Label htmlFor="topic">Topic</Label>
+                                    <Input id="topic" placeholder="Discussion topic" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="summary">Summary</Label>
-                                    <textarea
-                                        id="summary"
-                                        className="flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                        placeholder="Summary of the discussion..."
-                                    />
+                                    <Label htmlFor="date">Date</Label>
+                                    <Input id="date" type="date" />
                                 </div>
                             </div>
-                            <DialogFooter>
-                                <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                                    Cancel
-                                </Button>
-                                <Button onClick={() => setIsAddDialogOpen(false)}>
-                                    Save Discussion
-                                </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                )}
+                            <div className="space-y-2">
+                                <Label htmlFor="summary">Summary</Label>
+                                <textarea
+                                    id="summary"
+                                    className="flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    placeholder="Summary of the discussion..."
+                                />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                                Cancel
+                            </Button>
+                            <Button onClick={() => setIsAddDialogOpen(false)}>
+                                Save Discussion
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
 
             {/* Stats Cards */}
@@ -234,7 +223,7 @@ export function DiscussionsPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Topic</TableHead>
-                                <TableHead>Intern</TableHead>
+                                <TableHead>Employee</TableHead>
                                 <TableHead>Date</TableHead>
                                 <TableHead>Action Items</TableHead>
                                 <TableHead className="text-right">Actions</TableHead>
@@ -258,7 +247,7 @@ export function DiscussionsPage() {
                                             </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell>{getInternName(discussion.internId)}</TableCell>
+                                    <TableCell>{getEmployeeName(discussion.participantId)}</TableCell>
                                     <TableCell>{formatDate(discussion.discussionDate)}</TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-2">
@@ -299,8 +288,8 @@ export function DiscussionsPage() {
                                 <div className="flex items-center gap-2">
                                     <User className="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p className="text-muted-foreground">Intern</p>
-                                        <p className="font-medium">{getInternName(selectedDiscussion.internId)}</p>
+                                        <p className="text-muted-foreground">Employee</p>
+                                        <p className="font-medium">{getEmployeeName(selectedDiscussion.participantId)}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -333,12 +322,10 @@ export function DiscussionsPage() {
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <h4 className="font-medium">Action Items</h4>
-                                    {user?.role !== 'INTERN' && (
-                                        <Button variant="outline" size="sm">
-                                            <Plus className="mr-2 h-4 w-4" />
-                                            Add Item
-                                        </Button>
-                                    )}
+                                    <Button variant="outline" size="sm">
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        Add Item
+                                    </Button>
                                 </div>
                                 <div className="space-y-2">
                                     {selectedDiscussion.actionItems?.map((item) => (
@@ -377,9 +364,7 @@ export function DiscussionsPage() {
                         <Button variant="outline" onClick={() => setIsViewDialogOpen(false)}>
                             Close
                         </Button>
-                        {user?.role !== 'INTERN' && (
-                            <Button>Edit Discussion</Button>
-                        )}
+                        <Button>Edit Discussion</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

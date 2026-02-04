@@ -7,7 +7,6 @@ import {
     Users,
     MessageSquare,
     FileText,
-    DollarSign,
     CreditCard,
     Calendar,
     Settings,
@@ -39,43 +38,31 @@ const navItems: NavItem[] = [
         title: 'Dashboard',
         href: '/dashboard',
         icon: LayoutDashboard,
-        roles: ['INTERN', 'HR', 'MANAGER', 'FINANCE', 'ADMIN'],
-    },
-    {
-        title: 'Interns',
-        href: '/interns',
-        icon: Users,
-        roles: ['HR', 'MANAGER', 'ADMIN'],
+        roles: ['HR', 'MANAGER', 'FINANCE', 'ADMIN'],
     },
     {
         title: 'Requests',
         href: '/requests',
         icon: FileText,
-        roles: ['INTERN', 'HR', 'MANAGER', 'ADMIN'],
+        roles: ['HR', 'MANAGER', 'ADMIN'],
     },
     {
         title: 'Discussions',
         href: '/discussions',
         icon: MessageSquare,
-        roles: ['INTERN', 'HR', 'MANAGER', 'ADMIN'],
-    },
-    {
-        title: 'Stipends',
-        href: '/stipends',
-        icon: DollarSign,
-        roles: ['HR', 'ADMIN'],
+        roles: ['HR', 'MANAGER', 'ADMIN'],
     },
     {
         title: 'Payroll',
         href: '/payroll',
         icon: CreditCard,
-        roles: ['INTERN', 'HR', 'FINANCE', 'ADMIN'],
+        roles: ['HR', 'FINANCE', 'ADMIN'],
     },
     {
         title: 'Attendance',
         href: '/attendance',
         icon: Calendar,
-        roles: ['INTERN', 'HR', 'MANAGER', 'ADMIN'],
+        roles: ['HR', 'MANAGER', 'ADMIN'],
     },
     {
         title: 'Accounts',
@@ -105,14 +92,6 @@ export function Sidebar({ isExpanded, onExpandedChange }: SidebarProps) {
     const filteredNavItems = navItems.filter(
         item => user && item.roles.includes(user.role)
     );
-
-    // Determine attendance route based on role
-    const getAttendanceRoute = () => {
-        if (user?.role === 'INTERN') {
-            return '/attendance';
-        }
-        return '/attendance/overview';
-    };
 
     const getInitials = (name: string) => {
         return name
@@ -169,7 +148,7 @@ export function Sidebar({ isExpanded, onExpandedChange }: SidebarProps) {
                             isExpanded ? 'opacity-100 w-auto ml-0' : 'opacity-0 w-0 -ml-2'
                         )}
                     >
-                        Intern.AgentMocha
+                        Staff Portal
                     </span>
                 </Link>
             </div>
@@ -177,13 +156,11 @@ export function Sidebar({ isExpanded, onExpandedChange }: SidebarProps) {
             {/* Navigation */}
             <nav className="flex flex-col gap-1 p-2 flex-1">
                 {filteredNavItems.map((item) => {
-                    // Use custom route for attendance based on role
-                    const itemHref = item.title === 'Attendance' ? getAttendanceRoute() : item.href;
-                    const isActive = location.pathname === itemHref || location.pathname.startsWith(itemHref + '/');
+                    const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
                     return (
                         <Link
                             key={item.href}
-                            to={itemHref}
+                            to={item.href}
                             className={cn(
                                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                                 isActive

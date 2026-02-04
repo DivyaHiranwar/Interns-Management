@@ -4,12 +4,9 @@ import { MainLayout } from '@/components/layout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { LoginPage } from '@/pages/auth';
 import { DashboardPage } from '@/pages/dashboard';
-import { InternsPage } from '@/pages/interns';
 import { RequestsPage } from '@/pages/requests';
 import { DiscussionsPage } from '@/pages/discussions';
-import { StipendsPage } from '@/pages/stipends';
 import { PayrollPage } from '@/pages/payroll';
-import AttendanceCalendar from '@/pages/attendance/AttendanceCalendar';
 import AttendanceOverview from '@/pages/attendance/AttendanceOverview';
 import { AccountsPage } from '@/pages/accounts';
 
@@ -80,18 +77,9 @@ function App() {
             <Route path="profile" element={<ProfilePage />} />
 
             <Route
-              path="interns"
-              element={
-                <ProtectedRoute allowedRoles={['HR', 'MANAGER', 'ADMIN']}>
-                  <InternsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
               path="requests"
               element={
-                <ProtectedRoute allowedRoles={['INTERN', 'HR', 'MANAGER', 'ADMIN']}>
+                <ProtectedRoute allowedRoles={['HR', 'MANAGER', 'ADMIN']}>
                   <RequestsPage />
                 </ProtectedRoute>
               }
@@ -100,17 +88,8 @@ function App() {
             <Route
               path="discussions"
               element={
-                <ProtectedRoute allowedRoles={['INTERN', 'HR', 'MANAGER', 'ADMIN']}>
+                <ProtectedRoute allowedRoles={['HR', 'MANAGER', 'ADMIN']}>
                   <DiscussionsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="stipends"
-              element={
-                <ProtectedRoute allowedRoles={['HR', 'ADMIN']}>
-                  <StipendsPage />
                 </ProtectedRoute>
               }
             />
@@ -118,7 +97,7 @@ function App() {
             <Route
               path="payroll"
               element={
-                <ProtectedRoute allowedRoles={['INTERN', 'HR', 'FINANCE', 'ADMIN']}>
+                <ProtectedRoute allowedRoles={['HR', 'FINANCE', 'ADMIN']}>
                   <PayrollPage />
                 </ProtectedRoute>
               }
@@ -126,15 +105,6 @@ function App() {
 
             <Route
               path="attendance"
-              element={
-                <ProtectedRoute allowedRoles={['INTERN', 'HR', 'MANAGER', 'ADMIN']}>
-                  <AttendanceCalendar />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="attendance/overview"
               element={
                 <ProtectedRoute allowedRoles={['HR', 'MANAGER', 'ADMIN']}>
                   <AttendanceOverview />

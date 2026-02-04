@@ -1,32 +1,20 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
     Users,
     FileText,
     MessageSquare,
     DollarSign,
-    TrendingUp,
     Clock,
     CheckCircle,
     AlertCircle,
-    AlertTriangle
 } from 'lucide-react';
-import { getInternsEndingSoon } from '@/lib/mockData';
-import { ExpiringInternBadge } from '@/components/ExpiringInternBadge';
-import { useNavigate } from 'react-router-dom';
 
 // Mock data for dashboard
 const mockStats = {
-    intern: {
-        openRequests: 2,
-        pendingActions: 1,
-        upcomingMeetings: 1,
-        daysRemaining: 45,
-    },
     hr: {
-        activeInterns: 24,
+        activeEmployees: 24,
         openRequests: 12,
         pendingFollowUps: 5,
         stipendChanges: 3,
@@ -45,7 +33,7 @@ const mockStats = {
     },
     admin: {
         totalUsers: 45,
-        activeInterns: 24,
+        activeEmployees: 24,
         openRequests: 12,
         systemHealth: 'Good',
     },
@@ -60,24 +48,13 @@ const mockRecentActivity = [
 
 export function DashboardPage() {
     const { user } = useAuth();
-    const navigate = useNavigate();
-    const role = user?.role || 'INTERN';
-
-    // Get expiring interns for HR and Manager
-    const expiringInterns = getInternsEndingSoon();
+    const role = user?.role || 'HR';
 
     const getStatsForRole = () => {
         switch (role) {
-            case 'INTERN':
-                return [
-                    { title: 'Open Requests', value: mockStats.intern.openRequests, icon: FileText, color: 'text-blue-500' },
-                    { title: 'Pending Actions', value: mockStats.intern.pendingActions, icon: Clock, color: 'text-yellow-500' },
-                    { title: 'Days Remaining', value: mockStats.intern.daysRemaining, icon: TrendingUp, color: 'text-green-500' },
-                    { title: 'Upcoming Meetings', value: mockStats.intern.upcomingMeetings, icon: MessageSquare, color: 'text-purple-500' },
-                ];
             case 'HR':
                 return [
-                    { title: 'Active Interns', value: mockStats.hr.activeInterns, icon: Users, color: 'text-blue-500' },
+                    { title: 'Active Employees', value: mockStats.hr.activeEmployees, icon: Users, color: 'text-blue-500' },
                     { title: 'Open Requests', value: mockStats.hr.openRequests, icon: FileText, color: 'text-yellow-500' },
                     { title: 'Pending Follow-ups', value: mockStats.hr.pendingFollowUps, icon: Clock, color: 'text-orange-500' },
                     { title: 'Stipend Changes', value: mockStats.hr.stipendChanges, icon: DollarSign, color: 'text-green-500' },
@@ -100,7 +77,7 @@ export function DashboardPage() {
             default:
                 return [
                     { title: 'Total Users', value: mockStats.admin.totalUsers, icon: Users, color: 'text-blue-500' },
-                    { title: 'Active Interns', value: mockStats.admin.activeInterns, icon: Users, color: 'text-green-500' },
+                    { title: 'Active Employees', value: mockStats.admin.activeEmployees, icon: Users, color: 'text-green-500' },
                     { title: 'Open Requests', value: mockStats.admin.openRequests, icon: FileText, color: 'text-yellow-500' },
                     { title: 'System Health', value: mockStats.admin.systemHealth, icon: CheckCircle, color: 'text-green-500' },
                 ];
@@ -149,82 +126,6 @@ export function DashboardPage() {
                 ))}
             </div>
 
-            {/* Expiring Interns Warning - HR */}
-            {role === 'HR' && expiringInterns.length > 0 && (
-                <Card className="border-orange-500 border-l-4">
-                    <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                            <CardTitle className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
-                                <AlertTriangle className="h-5 w-5" />
-                                Internships Ending Soon
-                            </CardTitle>
-                            <Badge variant="destructive">{expiringInterns.length}</Badge>
-                        </div>
-                        <CardDescription>
-                            These interns are within 20 days of their end date
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-3">
-                            {expiringInterns.slice(0, 3).map((intern) => (
-                                <div key={intern.id} className="flex items-center justify-between p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20 hover:bg-orange-100 dark:hover:bg-orange-950/30 transition-colors">
-                                    <div>
-                                        <p className="font-medium">{intern.name}</p>
-                                        <p className="text-sm text-muted-foreground">{intern.department}</p>
-                                    </div>
-                                    <ExpiringInternBadge endDate={intern.endDate} size="sm" />
-                                </div>
-                            ))}
-                            {expiringInterns.length > 3 && (
-                                <Button
-                                    variant="outline"
-                                    className="w-full mt-2"
-                                    onClick={() => navigate('/interns')}
-                                >
-                                    View All {expiringInterns.length} Interns
-                                </Button>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
-
-            {/* Expiring Mentees Warning - Manager */}
-            {role === 'MANAGER' && expiringInterns.length > 0 && (
-                <Card className="border-orange-500 border-l-4">
-                    <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                            <CardTitle className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
-                                <AlertTriangle className="h-5 w-5" />
-                                Mentees Ending Soon
-                            </CardTitle>
-                            <Badge variant="destructive">{expiringInterns.length}</Badge>
-                        </div>
-                        <CardDescription>
-                            Your mentees' internships are ending within 20 days
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-3">
-                            {expiringInterns.slice(0, 3).map((intern) => (
-                                <div key={intern.id} className="flex items-center justify-between p-3 rounded-lg bg-orange-50 dark:bg-orange-950/20">
-                                    <div>
-                                        <p className="font-medium">{intern.name}</p>
-                                        <p className="text-sm text-muted-foreground">{intern.department}</p>
-                                    </div>
-                                    <ExpiringInternBadge endDate={intern.endDate} size="sm" />
-                                </div>
-                            ))}
-                            {expiringInterns.length > 3 && (
-                                <p className="text-sm text-muted-foreground mt-2 text-center">
-                                    and {expiringInterns.length - 3} more...
-                                </p>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
-
             {/* Main Content Grid */}
             <div className="grid gap-6 md:grid-cols-2">
                 {/* Recent Activity */}
@@ -256,16 +157,9 @@ export function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="grid gap-3">
-                            {role === 'INTERN' && (
-                                <>
-                                    <QuickActionButton icon={FileText} label="Raise a Request" />
-                                    <QuickActionButton icon={MessageSquare} label="View Discussions" />
-                                    <QuickActionButton icon={DollarSign} label="Check Payroll Status" />
-                                </>
-                            )}
                             {role === 'HR' && (
                                 <>
-                                    <QuickActionButton icon={Users} label="Add New Intern" />
+                                    <QuickActionButton icon={Users} label="Add New Employee" />
                                     <QuickActionButton icon={FileText} label="Review Requests" />
                                     <QuickActionButton icon={DollarSign} label="Update Stipends" />
                                 </>

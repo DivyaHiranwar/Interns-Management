@@ -13,11 +13,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Mock users for frontend development (will be replaced with API calls)
 const MOCK_USERS: (AuthUser & { password: string })[] = [
-    { id: '1', email: 'intern@company.com', password: 'intern123', name: 'John Intern', role: 'INTERN' },
-    { id: '2', email: 'hr@company.com', password: 'hr123', name: 'Sarah HR', role: 'HR' },
-    { id: '3', email: 'manager@company.com', password: 'manager123', name: 'Mike Manager', role: 'MANAGER' },
-    { id: '4', email: 'finance@company.com', password: 'finance123', name: 'Fiona Finance', role: 'FINANCE' },
-    { id: '5', email: 'admin@company.com', password: 'admin123', name: 'Adam Admin', role: 'ADMIN' },
+    { id: '1', email: 'hr@company.com', password: 'hr123', name: 'Sarah HR', role: 'HR' },
+    { id: '2', email: 'manager@company.com', password: 'manager123', name: 'Mike Manager', role: 'MANAGER' },
+    { id: '3', email: 'finance@company.com', password: 'finance123', name: 'Fiona Finance', role: 'FINANCE' },
+    { id: '4', email: 'admin@company.com', password: 'admin123', name: 'Adam Admin', role: 'ADMIN' },
 ];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
